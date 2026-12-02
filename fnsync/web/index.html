@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>飞牛同步</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;background:#f3f4f6;
+     height:100vh;display:flex;align-items:center;justify-content:center;color:#1a1a1a}
+.win{width:900px;height:620px;background:#fff;border-radius:8px;overflow:hidden;display:flex;flex-direction:column;
+     box-shadow:0 12px 40px rgba(0,0,0,.18)}
+.titlebar{height:40px;display:flex;align-items:center;padding:0 12px;border-bottom:1px solid #eceef1;background:#fff}
+.titlebar .t{font-size:13px;color:#333;margin-left:6px}
+.titlebar .dots{margin-left:auto;display:flex;gap:22px;color:#666;font-size:14px}
+.body{flex:1;display:flex;min-height:0}
+.side{width:170px;background:#f7f8fa;border-right:1px solid #eceef1;display:flex;flex-direction:column;padding:14px 10px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;padding:4px 8px 18px}
+.brand .ic{width:22px;height:22px;border-radius:6px;background:#2b6cf6;display:flex;align-items:center;justify-content:center}
+.brand .ic svg{width:14px;height:14px;fill:#fff}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav a{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:6px;font-size:13.5px;color:#333;text-decoration:none}
+.nav a.on{background:#2b6cf6;color:#fff}
+.nav a:not(.on):hover{background:#eceef1}
+.side .bottom{margin-top:auto;display:flex;align-items:center;gap:8px;padding:10px;font-size:13px;color:#2b6cf6;cursor:pointer}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.head{height:52px;display:flex;align-items:center;padding:0 18px;border-bottom:1px solid #eceef1}
+.head .nas{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.head .nas .badge{width:16px;height:16px;border-radius:3px;background:#dfe3e8}
+.head .muted{color:#8a8f99;margin-left:8px}
+.head .pen{margin-left:8px;color:#8a8f99;cursor:pointer}
+.head .pen:hover{color:#2b6cf6}
+.content{flex:1;overflow:auto;padding:16px 18px}
+.card{border:1px solid #e6e8eb;border-radius:8px;margin-bottom:12px}
+.card .top{display:flex;align-items:center;gap:10px;padding:12px 14px}
+.card .top .fold{width:30px;height:30px;border-radius:6px;background:#e8f0ff;display:flex;align-items:center;justify-content:center}
+.card .top .meta{min-width:0}
+.card .top .name{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .top .st{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#8a8f99}
+.card .top .st .ok{color:#22c55e}
+.card .top .st .bad{color:#e05a5a}
+.card .top .right{margin-left:auto;display:flex;align-items:center;gap:8px;color:#555}
+.card .top .right .act{padding:4px 10px;border-radius:6px;border:1px solid #d9dce1;font-size:12px;color:#333;
+      cursor:pointer;user-select:none;white-space:nowrap}
+.card .top .right .act:hover{border-color:#2b6cf6;color:#2b6cf6}
+.card .top .right .act.on{background:#e8f0ff;border-color:#2b6cf6;color:#2b6cf6;font-weight:600}
+.card .top .right .more{padding:4px 8px;color:#666;letter-spacing:1px}
+.card .cols{display:grid;grid-template-columns:1.4fr 1.4fr 1fr;gap:12px;padding:14px;border-top:1px solid #f0f1f3}
+.card .cols .k{font-size:12px;color:#8a8f99;margin-bottom:6px}
+.card .cols .v{font-size:13px;color:#333;word-break:break-all}
+.card .prog{display:none;padding:0 14px 14px}
+.card .prog .ptext{font-size:12px;color:#5b6270;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbar{height:8px;background:#e6eaf0;border-radius:4px;overflow:hidden}
+.pfill{height:100%;width:0;background:#2b6cf6;border-radius:4px;transition:width .25s}
+.logbar{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.logbar .muted2{color:#8a8f99;font-size:12px;margin-left:auto}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.seltree{max-height:260px;overflow:auto;border:1px solid #eceef1;border-radius:6px;padding:8px 10px}
+.seltree .node{display:flex;align-items:center;gap:6px;font-size:12.5px;padding:3px 0}
+.logarea{font-size:12.5px;line-height:1.9;color:#444;font-family:ui-monospace,Menlo,Consolas,monospace;
+         white-space:pre-wrap;word-break:break-all}
+.logpick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{padding:4px 10px;border-radius:14px;border:1px solid #d9dce1;font-size:12px;color:#333;cursor:pointer;background:#fff}
+.chip.on{background:#e8f0ff;border-color:#2b6cf6;color:#2b6cf6}
+.btn{padding:7px 12px;border-radius:6px;border:1px solid #d9dce1;background:#fff;font-size:12.5px;
+     cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:#2b6cf6;color:#2b6cf6}
+.btn.primary{background:#2b6cf6;border-color:#2b6cf6;color:#fff}
+.btn.primary:hover{background:#1f5ce0;color:#fff}
+.sec{margin-bottom:20px}
+.sec .h{font-size:13px;font-weight:600;color:#333;margin-bottom:10px}
+.sec .row{display:flex;align-items:center;gap:10px;font-size:13px;color:#333;margin:8px 0}
+.sec .row .lbl{min-width:110px;color:#555}
+input[type=text],input[type=number],select{padding:6px 8px;border:1px solid #dfe3e8;border-radius:6px;
+  font-size:12.5px;font-family:inherit;color:#1a1a1a}
+input[type=number]{width:84px}
+textarea{width:100%;font-family:inherit;font-size:12.5px;padding:6px 8px;border:1px solid #dfe3e8;border-radius:6px}
+.dbg{border-top:1px dashed #e6e8eb;margin-top:16px;padding-top:14px}
+.dbg .h{font-size:12.5px;color:#8a8f99;margin-bottom:8px;cursor:pointer}
+.dbg .row2{display:flex;gap:8px;flex-wrap:wrap}
+.menu{position:fixed;background:#fff;border:1px solid #e6e8eb;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.14);
+      padding:6px;min-width:130px;display:none;z-index:200}
+.menu .it{padding:7px 12px;font-size:12.5px;color:#333;border-radius:6px;cursor:pointer;white-space:nowrap}
+.menu .it:hover{background:#f2f5fa;color:#2b6cf6}
+.menu .it.danger:hover{background:#fdeeee;color:#e05a5a}
+.menu .sep{height:1px;background:#f0f1f3;margin:4px 6px}
+#flt .row{display:flex;align-items:center;gap:8px;margin:11px 0;font-size:13px;color:#333}
+#flt .row input[type=checkbox]{flex:0 0 auto}
+#flt #f_extv{width:180px}
+.rlist{max-height:300px;overflow:auto;border:1px solid #eceef1;border-radius:6px}
+.rlist .row{display:flex;align-items:center;gap:10px;padding:7px 10px;font-size:12.5px;border-bottom:1px solid #f2f3f5}
+.rlist .row:last-child{border-bottom:none}
+.rlist .row .n{flex:1;word-break:break-all}
+.rlist .row .s{color:#8a8f99;white-space:nowrap}
+.step.on{color:#2b6cf6;font-weight:600}
+</style></head>
+<body>
+<div class="win">
+  <div class="titlebar"><span style="color:#2b6cf6">◉</span><span class="t">飞牛同步</span>
+    <span class="dots"><span>—</span><span>口</span><span>x</span></span></div>
+  <div class="body">
+    <div class="side">
+      <div class="brand"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1116 0 8 8 0 01-16 0zm8-5v10m-5-5h10" stroke="#fff" stroke-width="2" fill="none"/></svg></span>飞牛同步</div>
+      <div class="nav">
+        <a href="#" class="on" data-tab="tasks">同步任务</a>
+        <a href="#" data-tab="logs">同步日志</a>
+        <a href="#" data-tab="settings">设置</a>
+      </div>
+      <div class="bottom" onclick="wizOpen()">＋ 创建同步任务</div>
+    </div>
+    <div class="main">
+      <div class="head"><div class="nas"><span class="badge"></span><b id="nasname">NAS</b>
+        <span class="muted">局域网 | <span id="host">—</span></span>
+        <span class="pen" onclick="connOpen()">编辑</span></div></div>
+      <div class="content" id="content"></div>
+    </div>
+  </div>
+</div>
+
+<div id="menu" class="menu"></div>
+
+<script>
+let S = {status:{}, tab:'tasks', tasks:[], settings:{}, prog:{}, logLines:[], logTask:'',
+         logQ:'', logOffset:0, logTotal:0, logHasMore:false};
+const KB=1024, MB=1024*1024, GB=1024*1024*1024;
+function fmt(n){ n=+n||0;
+  if(n>=GB) return (n/GB).toFixed(2)+' GB';
+  if(n>=MB) return (n/MB).toFixed(1)+' MB';
+  if(n>=KB) return (n/KB).toFixed(0)+' KB';
+  return n+' B';
+}
+async function j(u,m,b){
+  const r = await fetch(u,{method:m||'GET',headers:{'content-type':'application/json'},
+                           body:b?JSON.stringify(b):undefined});
+  return r.json();
+}
+async function refresh(){
+  S.status = await j('/api/status');
+  document.getElementById('host').textContent = S.status.host || '—';
+  document.getElementById('nasname').textContent = S.status.nas || 'NAS';
+  render();
+}
+
+/* ---------------- 任务卡片 ---------------- */
+function statusOf(x){
+  if(!x.enabled) return '<span class="bad">●</span> 任务已暂停';
+  if((x.last_result||'').startsWith('失败')) return '<span class="bad">●</span> ' + x.last_result;
+  const done = x.last_result ? ('同步完成 · '+x.last_result) : '尚未同步';
+  if(x.auto_running) return '<span class="ok">●</span> 自动同步中' + (x.last_result?(' · '+x.last_result):'');
+  if(x.on_demand) return '<span class="ok">●</span> 按需同步 · ' + (x.last_result||'尚未同步');
+  return '<span class="ok">●</span> ' + done;
+}
+function render(){
+  const c = document.getElementById('content');
+  if(S.tab === 'tasks'){
+    const ts = S.tasks || [];
+    if(!ts.length){ c.innerHTML = '<div style="color:#8a8f99;font-size:13px">还没有同步任务，点左下角「＋ 创建同步任务」</div>'; return }
+    c.innerHTML = ts.map(x => `<div class="card" data-id="${x.id}">
+      <div class="top">
+        <div class="fold"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2b6cf6" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
+        <div class="meta"><div class="name">${esc(x.name)}</div><div class="st">${statusOf(x)}</div></div>
+        <div class="right">
+          <div class="act${x.enabled?'':' on'}" onclick="toggleTask('${x.id}')">${x.enabled?'暂停':'继续'}</div>
+          <div class="act more" onclick="menuOpen(event,'${x.id}')">⋯</div>
+        </div>
+      </div>
+      <div class="cols">
+        <div><div class="k">电脑文件路径</div><div class="v">${esc(x.local)}</div></div>
+        <div><div class="k">NAS 文件路径</div><div class="v">${esc(x.remote)}</div></div>
+        <div><div class="k">规则设置</div><div class="v">${x.mode==='two-way'?'双向同步':(x.mode==='upload-only'?'仅上传':'仅下载')}${x.on_demand?' · 按需':''}</div></div>
+      </div>
+      <div class="prog" id="pb-${x.id}"><div class="ptext"></div><div class="pbar"><div class="pfill"></div></div></div>
+    </div>`).join('');
+    pollProgress();
+  } else if(S.tab === 'logs'){
+    const ts = S.tasks || [];
+    const chips = ts.map(t=>`<div class="chip${t.id===S.logTask?' on':''}" onclick="pickLog('${t.id}')">${esc(t.name)}</div>`).join('');
+    const total = S.logTotal || 0;
+    const from = total ? (total - S.logOffset - (S.logLines||[]).length + 1) : 0;
+    const to = total ? (total - S.logOffset) : 0;
+    c.innerHTML = `<div class="logpick">${chips}</div>
+      <div class="logbar">
+        <input id="logq" type="text" placeholder="搜索日志内容" value="${esc(S.logQ||'')}" style="width:220px">
+        <button class="btn" onclick="logSearch()">搜索</button>
+        <button class="btn" onclick="logPage(1)" ${S.logHasMore?'':'disabled'}>更早</button>
+        <button class="btn" onclick="logPage(-1)" ${S.logOffset>0?'':'disabled'}>更新</button>
+        <span class="muted2">${total?`${from}-${to} / ${total} 行`:'0 行'}</span>
+      </div>
+      <div class="logarea">${(S.logLines||[]).length?S.logLines.map(esc).join('<br>'):'（暂无日志）'}</div>`;
+  } else {
+    renderSettings();
+  }
+}
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])) }
+
+/* ---------------- ⋯ 菜单 ---------------- */
+function menuOpen(ev, id){
+  ev.stopPropagation();
+  const m = document.getElementById('menu');
+  const t = (S.tasks||[]).find(x=>x.id===id) || {};
+  m.innerHTML = `
+    <div class="it" onclick="menuDo('run','${id}')">立即同步</div>
+    <div class="it" onclick="menuDo('dry','${id}')">同步预演</div>
+    <div class="it" onclick="menuDo('auto','${id}')">${t.auto_running?'关闭自动同步':'开启自动同步'}</div>
+    <div class="it" onclick="menuDo('pull','${id}')">从 NAS 拉取</div>
+    <div class="it" onclick="menuDo('rules','${id}')">过滤规则</div>
+    <div class="sep"></div>
+    <div class="it danger" onclick="menuDo('del','${id}')">删除任务</div>`;
+  m.style.display = 'block';
+  const w = m.offsetWidth, h = m.offsetHeight;
+  const win = document.querySelector('.win').getBoundingClientRect();
+  let x = Math.min(ev.clientX - 8, win.right - w - 8);
+  let y = Math.min(ev.clientY + 4, win.bottom - h - 8);
+  m.style.left = Math.max(win.left + 8, x) + 'px';
+  m.style.top = Math.max(win.top + 8, y) + 'px';
+}
+document.addEventListener('click', ()=>{ document.getElementById('menu').style.display='none' });
+function menuDo(kind, id){
+  document.getElementById('menu').style.display='none';
+  if(kind==='run') runTask(id, false);
+  else if(kind==='dry') runTask(id, true);
+  else if(kind==='auto') toggleAuto(id);
+  else if(kind==='pull') pullDialog(id);
+  else if(kind==='rules') rulesOpen(id);
+  else if(kind==='del') delTask(id);
+}
+
+/* ---------------- 进度 ---------------- */
+async function pollProgress(){
+  let r; try{ r = await j('/api/progress') }catch(e){ return }
+  S.prog = r.progress || {};
+  (S.tasks||[]).forEach(x=>{
+    const box = document.getElementById('pb-'+x.id); if(!box) return;
+    const p = S.prog[x.id];
+    if(!p || !p.active){ box.style.display='none'; return }
+    box.style.display = 'block';
+    const t = box.querySelector('.ptext'), f = box.querySelector('.pfill');
+    f.style.width = (p.percent||0)+'%';
+    t.textContent = (p.rel||p.msg||'') + '  ' + (p.percent||0) + '%  ' + fmt(p.sent)
+                    + (p.size?(' / '+fmt(p.size)):'') + (p.resumed?('  续传自 '+fmt(p.offset)):'');
+  });
+}
+
+/* ---------------- 任务动作 ---------------- */
+async function loadTasks(){
+  const r = await j('/api/tasks'); S.tasks = r.tasks || []; render();
+  // 任务到得比「打开日志页」晚时，补一次加载，否则日志页会一直空着
+  if(S.tab === 'logs' && !(S.logLines||[]).length) showLogs();
+}
+async function toggleTask(id){
+  const r = await j('/api/tasks/toggle','POST',{id});
+  if(!r.ok) alert(r.error||'操作失败');
+  loadTasks();
+}
+async function toggleAuto(id){
+  const t = (S.tasks||[]).find(x=>x.id===id)||{};
+  const r = await j('/api/tasks/auto','POST',{id, on: !t.auto_running});
+  if(!r.ok){ alert(r.error||'操作失败'); return }
+  loadTasks();
+}
+async function runTask(id, dry){
+  const r = await j('/api/tasks/run','POST',{id, dry:!!dry});
+  if(!r.ok) alert('同步失败：'+(r.error||''));
+  else if(r.dry) alert('预演：'+r.actions+' 个动作');
+  loadTasks();
+}
+async function delTask(id){
+  if(!confirm('删除该任务配置？（不会删除文件）')) return;
+  await j('/api/tasks/remove','POST',{id});
+  loadTasks();
+}
+async function pullDialog(id){
+  const r = await j('/api/tasks/remote','POST',{id});
+  if(!r.ok){ alert(r.error||'列出远端文件失败'); return }
+  PULL = {id, files: r.files||[]};
+  const rows = PULL.files.map((f,i)=>`<div class="row"><span class="n">${esc(f.rel)}</span>
+      <span class="s">${fmt(f.size)}</span>
+      <button class="btn" onclick="pullIdx(${i})">拉取</button></div>`).join('')
+      || '<div class="row"><span class="n">（远端没有文件）</span></div>';
+  document.getElementById('pullbody').innerHTML =
+    `<div style="font-size:12px;color:#8a8f99;margin-bottom:8px">共 ${PULL.files.length} 个文件（最多显示 500 个）</div>
+     <div class="rlist">${rows}</div>`;
+  show('pull');
+}
+let PULL = {id:'', files:[]};
+function pullClose(){ hide('pull') }
+async function pullIdx(i){
+  const f = PULL.files[i]; if(!f) return;
+  const r = await j('/api/tasks/pull','POST',{id:PULL.id, rel:f.rel});
+  if(!r.ok){ alert('失败：'+(r.error||'')); return }
+  alert('已拉取 '+f.rel); loadTasks();
+}
+async function pullAll(){
+  const r = await j('/api/tasks/pull','POST',{id:PULL.id, rel:''});
+  if(!r.ok){ alert('失败：'+(r.error||'')); return }
+  alert('已拉取 '+r.ok+' 个文件'+(r.fail?('，失败 '+r.fail):'')); pullClose(); loadTasks();
+}
+
+/* ---------------- 过滤规则 ---------------- */
+let FLT = {id:'', rules:{}, tab:'rule'};
+function rulesOpen(id){
+  const t = (S.tasks||[]).find(x=>x.id===id)||{};
+  FLT = {id, remote: t.remote, rules: JSON.parse(JSON.stringify(t.rules||{})), tab:'rule'};
+  fltFill(); show('flt');
+}
+function fltFill(){
+  const r = FLT.rules||{};
+  document.getElementById('f_min_on').checked = r.min_size != null;
+  document.getElementById('f_max_on').checked = r.max_size != null;
+  setNum('f_minv', r.min_size, KB); setNum('f_maxv', r.max_size, GB);
+  document.getElementById('f_dot').checked = r.exclude_dot_prefix !== false;
+  document.getElementById('f_ext_on').checked = !!(r.exclude_extensions && r.exclude_extensions.length) || r.exclude_extensions===undefined;
+  document.getElementById('f_extv').value = (r.exclude_extensions || ['ink','pst','swp']).join(',');
+  document.getElementById('f_inc').value = (r.include_prefixes||[]).join('\n');
+  document.getElementById('f_exc').value = (r.exclude_prefixes||[]).join('\n');
+  fltTab(FLT.tab);
+}
+function setNum(id, bytes, unit){
+  const el = document.getElementById(id+'_u');
+  if(bytes == null){ document.getElementById(id).value = 10; el.value = String(unit); return }
+  if(bytes % unit === 0){ document.getElementById(id).value = bytes/unit; el.value = String(unit) }
+  else if(bytes >= GB){ document.getElementById(id).value = (bytes/GB).toFixed(2); el.value = String(GB) }
+  else if(bytes >= MB){ document.getElementById(id).value = (bytes/MB).toFixed(2); el.value = String(MB) }
+  else { document.getElementById(id).value = (bytes/KB).toFixed(2); el.value = String(KB) }
+}
+function fltTab(t){
+  FLT.tab = t;
+  document.getElementById('tab_rule').className = 'chip' + (t==='rule'?' on':'');
+  document.getElementById('tab_sel').className = 'chip' + (t==='sel'?' on':'');
+  document.getElementById('pane_rule').style.display = t==='rule' ? 'block' : 'none';
+  document.getElementById('pane_sel').style.display = t==='sel' ? 'block' : 'none';
+  if(t === 'sel') selLoad();
+}
+/* ---------------- 设置 ---------------- */
+function renderSettings(){
+  const s = S.settings||{};
+  const unlimUp = !(+s.max_upload_kbps>0), unlimDn = !(+s.max_download_kbps>0);
+  document.getElementById('content').innerHTML = `
+  <div class="sec">
+    <div class="h">通用</div>
+    <label class="row"><input type="checkbox" id="st_auto" ${s.autostart?'checked':''}> 开机时自动启动</label>
+    <label class="row"><input type="checkbox" id="st_upd" ${s.auto_update?'checked':''}> 有新版本时自动更新</label>
+    <div class="row"><span class="lbl">当前版本</span><b>V${S.status.version||'-'}</b>
+      <button class="btn" onclick="checkUpdate()">检查更新</button></div>
+  </div>
+  <div class="sec">
+    <div class="h">同步日志删除规则</div>
+    <label class="row"><input type="checkbox" id="st_cnt_on" checked> 日志保存数量
+      <input type="number" id="st_cnt" value="${s.log_max_count_wan}"> 万条</label>
+    <label class="row"><input type="checkbox" id="st_days_on" checked> 日志保存时间
+      <input type="number" id="st_days" value="${s.log_retain_days}"> 天</label>
+  </div>
+  <div class="sec">
+    <div class="h">全局限速设置</div>
+    <div class="row"><span class="lbl">最大上传速度</span>
+      <label><input type="checkbox" id="st_up_unlim" ${unlimUp?'checked':''}> 不限制</label>
+      <input type="number" id="st_up" value="${s.max_upload_kbps||0}" ${unlimUp?'disabled':''}> KB/s</div>
+    <div class="row"><span class="lbl">最大下载速度</span>
+      <label><input type="checkbox" id="st_dn_unlim" ${unlimDn?'checked':''}> 不限制</label>
+      <input type="number" id="st_dn" value="${s.max_download_kbps||0}" ${unlimDn?'disabled':''}> KB/s</div>
+    <div class="row"><span class="lbl">并发数</span>
+      <input type="number" id="st_conc" min="1" max="8" value="${s.concurrency||4}"> 个文件同时传（1=串行）</div>
+    <div class="row"><button class="btn primary" onclick="saveSettings()">保存设置</button>
+      <button class="btn" onclick="exportLogs()">导出日志文件</button></div>
+  </div>
+  <div class="dbg">
+    <div class="h" onclick="toggleDbg()">调试工具（自研客户端专用，官方界面没有）</div>
+    <div id="dbgbox" style="display:none">
+      <div class="row2">
+        <button class="btn" onclick="doConnect()">重新连接</button>
+        <button class="btn" onclick="doDisconnect()">断开</button>
+        <button class="btn" onclick="doTravel()">拉取清单</button>
+        <button class="btn" onclick="doGetSample()">下载示例文件</button>
+        <button class="btn" onclick="doVerify()">校验一致性</button>
+      </div>
+    </div>
+  </div>`;
+  document.getElementById('st_up_unlim').onchange = e=>{
+    const i = document.getElementById('st_up'); i.disabled = e.target.checked; if(e.target.checked) i.value = 0;
+  };
+  document.getElementById('st_dn_unlim').onchange = e=>{
+    const i = document.getElementById('st_dn'); i.disabled = e.target.checked; if(e.target.checked) i.value = 0;
+  };
+}
+function toggleDbg(){
+  const b = document.getElementById('dbgbox');
+  b.style.display = b.style.display==='none' ? 'block' : 'none';
+}
+async function loadSettings(){ const r = await j('/api/settings'); S.settings = r.settings||{}; render() }
+async function saveSettings(){
+  const b = {
+    autostart: document.getElementById('st_auto').checked,
+    auto_update: document.getElementById('st_upd').checked,
+    log_max_count_wan: +document.getElementById('st_cnt').value,
+    log_retain_days: +document.getElementById('st_days').value,
+    max_upload_kbps: document.getElementById('st_up_unlim').checked ? 0 : +document.getElementById('st_up').value,
+    max_download_kbps: document.getElementById('st_dn_unlim').checked ? 0 : +document.getElementById('st_dn').value,
+    concurrency: Math.max(1, Math.min(8, +document.getElementById('st_conc').value || 4))
+  };
+  await j('/api/settings/save','POST',b); alert('已保存'); loadSettings();
+}
+async function checkUpdate(){
+  const r = await j('/api/update/check','POST',{});
+  alert(r.has_update ? ('发现新版本 '+r.latest) : ('当前已是可用版本 V'+r.current+'\n'+r.note));
+}
+async function exportLogs(){
+  const ts = S.tasks||[]; let all = '';
+  for(const t of ts){ const l = await j('/api/logs','POST',{id:t.id});
+    all += '== '+t.name+' ==\n'+(l.lines||[]).join('\n')+'\n\n' }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([all],{type:'text/plain'}));
+  a.download = 'lnxsync-logs.txt'; a.click();
+}
+
+
+/* ---------------- 调试动作 ---------------- */
+async function doConnect(){ const r = await j('/api/connect','POST',{}); alert(r.ok?'已连接':('连接失败：'+r.error)); }
+async function doDisconnect(){ await j('/api/disconnect','POST',{}); alert('已断开'); }
+async function doTravel(){ const r = await j('/api/travel','POST',{}); alert('清单 status='+r.status+' len='+(r.len||0)); }
+async function doGetSample(){ const r = await j('/api/get','POST',{path:(S.status.root||'')+'/fromnas.txt'});
+  alert('gendiff status='+r.status+' len='+(r.len||0)+'\n'+(r.out||'')); }
+async function doVerify(){
+  const t = (S.tasks||[])[0]; if(!t){ alert('没有任务'); return }
+  const r = await j('/api/verify','POST',{local:t.local});
+  alert('一致 '+r.same+' 个；差异 '+r.diff.length+'；缺失 '+r.missing.length);
+}
+
+/* ---------------- 日志页 ---------------- */
+async function pickLog(id){ S.logTask = id; const l = await j('/api/logs','POST',{id});
+  S.logLines = l.lines||[]; render(); }
+async function pickLog(id){
+  S.logTask = id; S.logOffset = 0;
+  await loadLog();
+}
+async function loadLog(){
+  try{
+    const r = await j('/api/logs','POST',{id:S.logTask, q:S.logQ||'',
+                                         offset:S.logOffset||0, limit:200});
+    S.logLines = r.lines||[]; S.logTotal = r.total||0; S.logHasMore = !!r.has_more;
+  }catch(e){
+    S.logLines = ['加载日志失败：' + e.message];
+  }
+  render();
+}
+function logSearch(){
+  S.logQ = document.getElementById('logq').value.trim();
+  S.logOffset = 0; loadLog();
+}
+function logPage(dir){
+  S.logOffset = Math.max(0, (S.logOffset||0) + (dir > 0 ? 200 : -200));
+  loadLog();
+}
+
+async function showLogs(){
+  const ts = S.tasks||[];
+  if(!ts.length){ S.logLines = []; render(); return }
+  if(!S.logTask) S.logTask = ts[0].id;
+  S.logOffset = S.logOffset || 0;
+  await loadLog();
+}
+
+/* ---------------- 连接设置（局域网 / 自建公网地址） ---------------- */
+let CONN = {devices: []};
+async function connOpen(){
+  const r = await j('/api/connection');
+  const e = r.effective || {}, sv = r.saved || {};
+  const cur = Object.keys(sv).length ? sv : e;
+  setVal('c_mode', cur.mode || 'lan');
+  setVal('c_fnid', cur.fnid || e.fnid || '');
+  setVal('c_host', cur.host || e.host || '');
+  setVal('c_login', cur.login_port || e.login_port || 5666);
+  setVal('c_http', cur.http_port || e.http_port || 443);
+  setVal('c_data', cur.data_port || e.data_port || 5667);
+  document.getElementById('c_list').innerHTML = '<div style="color:#8a8f99;font-size:12px">点「扫描局域网」查找同网段的 fnOS</div>';
+  show('conn');
+}
+function setVal(id, v){ const el = document.getElementById(id); if(el) el.value = v }
+function connClose(){ hide('conn') }
+async function connScan(){
+  const box = document.getElementById('c_list');
+  box.innerHTML = '<div style="color:#8a8f99;font-size:12px">扫描中…</div>';
+  const r = await j('/api/discover','POST',{});
+  CONN.devices = r.devices || [];
+  if(!r.ok || !CONN.devices.length){
+    box.innerHTML = '<div style="color:#8a8f99;font-size:12px">没发现设备（确认同一个局域网、且 NAS 开着 mDNS）</div>';
+    return;
+  }
+  box.innerHTML = CONN.devices.map((d,i)=>`<div class="row"><span class="n">${esc(d.name)}
+      <span style="color:#8a8f99;font-size:12px">${esc(d.host)} · ${esc(d.version||'')} ${esc(d.model||'')}</span></span>
+      <button class="btn" onclick="connPick(${i})">用这台</button></div>`).join('');
+}
+function connPick(i){
+  const d = CONN.devices[i]; if(!d) return;
+  setVal('c_host', d.host); setVal('c_login', d.login_port || 5666);
+  setVal('c_data', d.data_port || 5667); setVal('c_http', d.http_port || 443);
+  setVal('c_mode', 'lan');
+}
+async function connSave(){
+  const body = {
+    mode: document.getElementById('c_mode').value,
+    fnid: document.getElementById('c_fnid').value.trim(),
+    host: document.getElementById('c_host').value.trim(),
+    login_port: +document.getElementById('c_login').value || 5666,
+    http_port: +document.getElementById('c_http').value || 443,
+    data_port: +document.getElementById('c_data').value || 5667
+  };
+  if(body.mode === 'fnid' && !body.fnid){ alert('中继模式要填 FN ID'); return }
+  if(body.mode !== 'fnid' && !body.host){ alert('请填地址（或先扫描局域网）'); return }
+  const r = await j('/api/connection','POST',body);
+  if(!r.ok){ alert(r.error||'保存失败'); return }
+  connClose();
+  alert('已保存。重启客户端后生效（fnsync serve ...）。');
+}
+
+/* ---------------- 目录选择器 ---------------- */
+function nasAbs(rel){
+  const root = (S.status.root||'').replace(/\/+$/, '');
+  rel = String(rel||'').replace(/^\/+/, '');
+  return rel ? (root + '/' + rel) : (root || '/');
+}
+let DIR = {kind:'local', cb:null, path:'~'};
+function dirOpen(kind, cb){
+  DIR = {kind, cb, path: kind==='local' ? '~' : ''};
+  dirLoad();
+  show('dir');
+}
+async function dirLoad(){
+  const r = DIR.kind==='local'
+    ? await j('/api/fs/list','POST',{path:DIR.path})
+    : await j('/api/fs/remote','POST',{path:DIR.path});
+  if(!r.ok){ alert(r.error||'列目录失败'); return }
+  DIR.path = r.path;
+  const rows = (r.dirs||[]).map((d,i)=>`<div class="row"><span class="n">${esc(d.name)}</span>
+      <button class="btn" onclick="dirEnter(${i})">进入</button></div>`).join('')
+      || '<div class="row"><span class="n">（没有子目录）</span></div>';
+  const shown = DIR.kind==='local' ? (DIR.path||'/') : nasAbs(DIR.path);
+  document.getElementById('dirbody').innerHTML =
+    `<div style="font-size:12px;color:#8a8f99;margin-bottom:8px">当前：${esc(shown)}</div>
+     <div class="rlist">${rows}</div>`;
+  DIR.last = r;
+}
+function dirEnter(i){ const r = DIR.last; DIR.path = r.dirs[i].path; dirLoad() }
+function dirUp(){ const r = DIR.last; if(!r) return; DIR.path = r.parent || (DIR.kind==='local'?'/':''); dirLoad() }
+function dirPick(){ if(DIR.cb) DIR.cb(DIR.path); hide('dir') }
+
+/* ---------------- 向导 ---------------- */
+let W = {step:1, name:'', mode:'two-way', onDemand:false, local:'', remote:'', rules:{}};
+function wizOpen(){ W = {step:1,name:'',mode:'two-way',onDemand:false,local:'',remote:'',rules:{}};
+  show('wiz'); wizRender() }
+function wizClose(){ hide('wiz') }
+function wizLeft(){
+  if(W.step === 1){ doConnect(); return }
+  W.step--; wizRender();
+}
+function wizNext(){
+  if(W.step === 1){ W.step = 2; wizRender(); return }
+  if(W.step === 2){
+    const n = document.getElementById('w_name').value.trim();
+    if(!n){ alert('任务名称不能为空'); return }
+    if(n.length > 32){ alert('任务名称超过上限（最多 32 字）'); return }
+    W.name = n;
+    W.mode = document.querySelector('input[name=mode]:checked').value;
+    W.onDemand = document.getElementById('w_ondemand').checked;
+    W.step = 3; wizRender(); return;
+  }
+  W.local = document.getElementById('w_local').value.trim();
+  W.remote = document.getElementById('w_remote').value.trim();
+  if(!W.local || !W.remote){ alert('请选择电脑文件路径和 NAS 文件路径'); return }
+  j('/api/tasks/add','POST',{name:W.name, local:W.local, remote:W.remote, mode:W.mode,
+                             rules:W.rules, on_demand:W.onDemand})
+    .then(r=>{ if(!r.ok){ alert(r.error||'创建失败'); return } wizClose(); loadTasks() });
+}
+function wizRender(){
+  ['s1','s2','s3'].forEach((id,i)=>document.getElementById(id).className = 'step'+(W.step===i+1?' on':''));
+  document.getElementById('wizleft').textContent = W.step===1 ? '连接NAS设备' : '上一步';
+  document.getElementById('wiznext').textContent = W.step===3 ? '创建' : '下一步';
+  const b = document.getElementById('wizbody');
+  if(W.step === 1){
+    b.innerHTML = `<div style="font-size:13px;font-weight:600;margin-bottom:10px">已连接 NAS</div>
+      <label style="display:flex;gap:10px;align-items:center;font-size:13px">
+      <input type="radio" checked>
+      <span style="width:28px;height:28px;border-radius:50%;background:#cfe6d5;display:flex;align-items:center;justify-content:center">C</span>
+      <span>${esc(S.status.user||'cmd128')}<br><span style="color:#8a8f99">${esc(S.status.host||'')}</span></span></label>
+      <div style="margin-top:14px"><button class="btn" onclick="connOpen()">扫描局域网 / 换个地址</button></div>`;
+  } else if(W.step === 2){
+    const card = (v,t)=>`<label style="border:1px solid ${W.mode===v?'#2b6cf6':'#e6e8eb'};border-radius:8px;padding:12px;flex:1;cursor:pointer">
+      <div style="display:flex;justify-content:space-between"><b>${t}</b>
+      <input type="radio" name="mode" value="${v}" ${W.mode===v?'checked':''}></div></label>`;
+    b.innerHTML = `<div style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+        <span style="width:90px;font-size:13px">同步任务</span>
+        <input id="w_name" type="text" maxlength="32" placeholder="请输入任务名称" value="${esc(W.name)}" style="flex:1">
+        <span style="color:#8a8f99;font-size:12px" id="w_cnt">${W.name.length} / 32</span></div>
+      <div style="display:flex;align-items:flex-start;gap:12px">
+        <span style="width:90px;font-size:13px">同步模式</span>
+        <div style="flex:1;display:flex;gap:10px">${card('two-way','双向同步')}${card('download-only','仅下载')}${card('upload-only','仅上传')}</div></div>
+      <div style="color:#8a8f99;font-size:12px;margin:10px 0 0 102px">* 任意一端文件修改时，另外一端将会实时同步修改</div>
+      <label style="display:block;margin:16px 0 0 102px;font-size:13px"><input type="checkbox" id="w_ondemand" ${W.onDemand?'checked':''}> 按需同步
+        <span title="按需同步：不在后台自动同步，只在需要时从 NAS 拉取指定文件" style="color:#2b6cf6;font-size:12px;margin-left:6px;cursor:help">更多说明</span></label>`;
+    setTimeout(()=>{ const n = document.getElementById('w_name');
+      if(n) n.oninput = ()=>document.getElementById('w_cnt').textContent = n.value.length+' / 32' }, 0);
+  } else {
+    b.innerHTML = `<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+        <span style="width:90px;font-size:13px">电脑文件路径</span>
+        <input id="w_local" type="text" placeholder="请选择电脑文件路径" value="${esc(W.local)}" style="flex:1">
+        <button class="btn" onclick="dirOpen('local',p=>{document.getElementById('w_local').value=p})">浏览</button></div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="width:90px;font-size:13px">NAS 文件路径</span>
+        <input id="w_remote" type="text" placeholder="请选择NAS文件路径" value="${esc(W.remote||S.status.root||'')}" style="flex:1">
+        <button class="btn" onclick="dirOpen('remote',p=>{document.getElementById('w_remote').value=nasAbs(p)})">浏览</button></div>
+      <div style="margin:18px 0 0 102px"><button class="btn" onclick="wizRules()">过滤规则</button>
+        <span style="color:#8a8f99;font-size:12px;margin-left:8px">${ruleSummary(W.rules)}</span></div>`;
+  }
+}
+function ruleSummary(r){
+  r = r||{}; const parts = [];
+  if(r.min_size != null) parts.push('大于 '+fmt(r.min_size));
+  if(r.max_size != null) parts.push('小于 '+fmt(r.max_size));
+  if((r.exclude_extensions||[]).length) parts.push('排除 '+(r.exclude_extensions).join(','));
+  if((r.include_prefixes||[]).length) parts.push('只同步 '+(r.include_prefixes).length+' 个目录');
+  return parts.length ? ('已设置：'+parts.join(' · ')) : '未设置';
+}
+function wizRules(){ FLT = {id:'', remote: S.status.root, rules: JSON.parse(JSON.stringify(W.rules||{})),
+                          tab:'rule', wiz:true}; fltFill(); show('flt') }
+/* 让过滤规则在两个入口共用：有 id 就存任务，没 id 就存向导里的 W.rules */
+function selManual(){
+  const m = document.getElementById('selmanual');
+  m.style.display = m.style.display === 'none' ? 'block' : 'none';
+}
+async function selLoad(){
+  const box = document.getElementById('seltree');
+  if(!box) return;
+  const r = await j('/api/fs/remote_tree','POST',{root: FLT.remote || S.status.root});
+  if(!r.ok){ box.innerHTML = '<div style="color:#e05a5a;font-size:12px">' + esc(r.error||'列目录失败') + '</div>'; return }
+  const inc = (FLT.rules||{}).include_prefixes || [];
+  const covered = p => inc.some(x => p === x || p.startsWith(x + '/'));
+  FLT.include = inc.slice();
+  const dirs = r.dirs || [];
+  box.innerHTML = dirs.length ? dirs.map(p => {
+    const depth = p.split('/').length - 1;
+    return `<label class="node" style="padding-left:${depth*14}px">
+      <input type="checkbox" data-p="${esc(p)}" ${covered(p)?'checked':''} onchange="selToggle(this)">
+      <span>${esc(p.split('/').pop())}</span></label>`;
+  }).join('') : '<div style="color:#8a8f99;font-size:12px">NAS 上还没有子目录（只有一个根目录）</div>';
+}
+function selToggle(el){
+  const p = el.dataset.p, on = el.checked;
+  const set = new Set(FLT.include||[]);
+  if(on) set.add(p); else set.delete(p);
+  FLT.include = [...set];
+  document.querySelectorAll('#seltree input[data-p]').forEach(x => {
+    const q = x.dataset.p;
+    if(q === p) return;
+    if(q.startsWith(p + '/')) x.checked = on;          // 父级勾选：子级跟着变
+    if(p.startsWith(q + '/') && on) x.checked = false; // 勾了子级：父级的前缀就不再需要
+  });
+}
+function selMinimal(){
+  const out = [];
+  for(const p of (FLT.include||[]).slice().sort()){
+    if(!out.some(a => p === a || p.startsWith(a + '/'))) out.push(p);
+  }
+  return out;
+}
+async function fltSave(){
+  const r = {};
+  if(document.getElementById('f_min_on').checked)
+    r.min_size = Math.round(+document.getElementById('f_minv').value * +document.getElementById('f_minv_u').value);
+  if(document.getElementById('f_max_on').checked)
+    r.max_size = Math.round(+document.getElementById('f_maxv').value * +document.getElementById('f_maxv_u').value);
+  r.exclude_dot_prefix = document.getElementById('f_dot').checked;
+  r.exclude_extensions = document.getElementById('f_ext_on').checked
+    ? document.getElementById('f_extv').value.split(',').map(s=>s.trim()).filter(Boolean) : [];
+  const manual = document.getElementById('selmanual').style.display === 'block';
+  const inc = manual
+    ? document.getElementById('f_inc').value.split('\n').map(s=>s.trim()).filter(Boolean)
+    : selMinimal();
+  const exc = document.getElementById('f_exc').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(inc.length) r.include_prefixes = inc;
+  if(exc.length) r.exclude_prefixes = exc;
+  if(FLT.id){
+    const res = await j('/api/tasks/update','POST',{id:FLT.id, rules:r});
+    if(!res.ok){ alert(res.error||'保存失败'); return }
+    hide('flt'); loadTasks();
+  } else {
+    W.rules = r; hide('flt'); wizRender();
+  }
+}
+
+/* ---------------- 通用弹层 ---------------- */
+function show(id){ document.getElementById(id).style.display = 'flex' }
+function hide(id){ document.getElementById(id).style.display = 'none' }
+
+/* ---------------- 启动 ---------------- */
+document.querySelectorAll('.nav a').forEach(a=>a.onclick = e=>{
+  e.preventDefault();
+  document.querySelectorAll('.nav a').forEach(x=>x.classList.remove('on'));
+  a.classList.add('on'); S.tab = a.dataset.tab;
+  if(S.tab === 'logs') showLogs();
+  else if(S.tab === 'settings') loadSettings();
+  else render();
+});
+(async function boot(){
+  await refresh();
+  await loadTasks();
+  setInterval(refresh, 5000);
+  setInterval(pollProgress, 1000);
+})();
+</script>
+
+<div id="wiz" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);align-items:center;justify-content:center;z-index:99">
+ <div style="width:720px;background:#fff;border-radius:8px;box-shadow:0 12px 40px rgba(0,0,0,.25)">
+  <div style="display:flex;align-items:center;padding:14px 18px;border-bottom:1px solid #eceef1">
+    <b style="font-size:14px">创建同步任务</b>
+    <span style="margin-left:auto;cursor:pointer" onclick="wizClose()">x</span>
+  </div>
+  <div style="display:flex;gap:18px;padding:14px 18px;font-size:13px;color:#8a8f99;border-bottom:1px solid #f0f1f3">
+    <span id="s1" class="step">1 同步设备</span><span>›</span>
+    <span id="s2" class="step">2 规则设置</span><span>›</span>
+    <span id="s3" class="step">3 同步路径</span>
+  </div>
+  <div style="padding:18px;min-height:260px" id="wizbody"></div>
+  <div style="display:flex;gap:10px;padding:12px 18px;border-top:1px solid #eceef1">
+    <button class="btn" id="wizleft" onclick="wizLeft()">连接NAS设备</button>
+    <span style="margin-left:auto"></span>
+    <button class="btn" onclick="wizClose()">取消</button>
+    <button class="btn primary" id="wiznext" onclick="wizNext()">下一步</button>
+  </div>
+ </div>
+</div>
+
+<div id="flt" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);align-items:center;justify-content:center;z-index:100">
+ <div style="width:560px;background:#fff;border-radius:8px;box-shadow:0 12px 40px rgba(0,0,0,.25)">
+  <div style="padding:14px 18px;border-bottom:1px solid #eceef1"><b style="font-size:14px">过滤规则</b>
+   <span style="float:right;cursor:pointer" onclick="hide('flt')">x</span></div>
+  <div style="display:flex;gap:8px;padding:12px 18px 0">
+    <div id="tab_rule" class="chip on" onclick="fltTab('rule')">规则设置</div>
+    <div id="tab_sel" class="chip" onclick="fltTab('sel')">选择性同步</div>
+  </div>
+  <div style="padding:14px 18px;font-size:13px">
+    <div id="pane_rule">
+      <label class="row"><input type="checkbox" id="f_min_on"> 排除小于
+        <input type="number" id="f_minv" value="10">
+        <select id="f_minv_u"><option value="1024">KB</option><option value="1048576">MB</option><option value="1073741824">GB</option></select> 的文件</label>
+      <label class="row"><input type="checkbox" id="f_max_on"> 排除大于
+        <input type="number" id="f_maxv" value="10">
+        <select id="f_maxv_u"><option value="1024">KB</option><option value="1048576">MB</option><option value="1073741824">GB</option></select> 的文件</label>
+      <label class="row"><input type="checkbox" id="f_dot" checked> 排除前缀带“.”的隐藏文件和文件夹（如 .DS_Store）</label>
+      <label class="row"><input type="checkbox" id="f_ext_on" checked> 排除文件类型
+        <input type="text" id="f_extv" value="ink,pst,swp" style="flex:1"></label>
+      <div style="color:#8a8f99;font-size:12px;margin:2px 0 0 22px">多个值用英文逗号分隔，例如 jpg,dmg。tmp 和 temp 始终由系统过滤。</div>
+    </div>
+    <div id="pane_sel" style="display:none">
+      <div style="color:#8a8f99;font-size:12px;margin-bottom:8px">勾选要同步的目录；一个都不勾 = 全部同步。
+        <span style="color:#2b6cf6;cursor:pointer;margin-left:6px" onclick="selManual()">手动编辑</span></div>
+      <div class="seltree" id="seltree"><div style="color:#8a8f99;font-size:12px">加载中…</div></div>
+      <div id="selmanual" style="display:none;margin-top:10px">
+        <div style="margin-bottom:6px;color:#555">只同步这些目录（相对 NAS 同步根，每行一个）</div>
+        <textarea id="f_inc" rows="2" placeholder="例如：文档&#10;照片/2024"></textarea>
+        <div style="margin:10px 0 6px;color:#555">不同步这些目录</div>
+        <textarea id="f_exc" rows="2" placeholder="例如：临时&#10;备份/旧"></textarea>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;gap:10px;justify-content:flex-end;padding:12px 18px;border-top:1px solid #eceef1">
+    <button class="btn" onclick="hide('flt')">取消</button>
+    <button class="btn primary" onclick="fltSave()">确定</button>
+  </div>
+ </div>
+</div>
+
+<div id="pull" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);align-items:center;justify-content:center;z-index:99">
+ <div style="width:640px;background:#fff;border-radius:8px;box-shadow:0 12px 40px rgba(0,0,0,.25)">
+  <div style="display:flex;align-items:center;padding:14px 18px;border-bottom:1px solid #eceef1">
+    <b style="font-size:14px">从 NAS 拉取文件</b>
+    <span style="margin-left:auto;cursor:pointer" onclick="pullClose()">x</span>
+  </div>
+  <div style="padding:14px 18px" id="pullbody"></div>
+  <div style="display:flex;gap:10px;justify-content:flex-end;padding:12px 18px;border-top:1px solid #eceef1">
+    <button class="btn" onclick="pullAll()">拉取整个任务目录</button>
+    <button class="btn" onclick="pullClose()">关闭</button>
+  </div>
+ </div>
+</div>
+
+<div id="conn" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);align-items:center;justify-content:center;z-index:102">
+ <div style="width:600px;background:#fff;border-radius:8px;box-shadow:0 12px 40px rgba(0,0,0,.25)">
+  <div style="display:flex;align-items:center;padding:14px 18px;border-bottom:1px solid #eceef1">
+    <b style="font-size:14px">连接设置</b>
+    <span style="margin-left:auto;cursor:pointer" onclick="connClose()">x</span>
+  </div>
+  <div style="padding:14px 18px;font-size:13px">
+    <div class="row"><span class="lbl" style="width:90px;display:inline-block">连接方式</span>
+      <select id="c_mode" style="width:180px">
+        <option value="lan">局域网直连</option>
+        <option value="custom">自定义地址（端口映射 / 反代）</option>
+        <option value="fnid">FN ID（飞牛公网中继）</option>
+      </select></div>
+    <div class="row"><span class="lbl" style="width:90px;display:inline-block">FN ID</span>
+      <input id="c_fnid" type="text" placeholder="飞牛的公网标识（中继模式用）" style="width:260px"></div>
+    <div class="row"><span class="lbl" style="width:90px;display:inline-block">地址</span>
+      <input id="c_host" type="text" placeholder="192.168.1.10 或 nas.example.com" style="width:260px"></div>
+    <div class="row"><span class="lbl" style="width:90px;display:inline-block">端口</span>
+      登录 <input id="c_login" type="number" style="width:80px">
+      HTTPS <input id="c_http" type="number" style="width:80px">
+      上传/事件 <input id="c_data" type="number" style="width:80px"></div>
+    <div style="margin:12px 0 8px"><button class="btn" onclick="connScan()">扫描局域网</button>
+      <span style="color:#8a8f99;font-size:12px;margin-left:8px">走 mDNS（服务类型 _trim._tcp）</span></div>
+    <div class="rlist" id="c_list"></div>
+    <div style="color:#8a8f99;font-size:12px;margin-top:10px">
+      改完保存要重启客户端才生效。自定义地址请自己把 5666 / 443 / 5667 映射出去；
+      FN ID 走飞牛中继，只有 443 一个入口，事件通道会退化成轮询。</div>
+  </div>
+  <div style="display:flex;gap:10px;justify-content:flex-end;padding:12px 18px;border-top:1px solid #eceef1">
+    <button class="btn" onclick="connClose()">取消</button>
+    <button class="btn primary" onclick="connSave()">保存</button>
+  </div>
+ </div>
+</div>
+
+<div id="dir" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);align-items:center;justify-content:center;z-index:101">
+ <div style="width:560px;background:#fff;border-radius:8px;box-shadow:0 12px 40px rgba(0,0,0,.25)">
+  <div style="display:flex;align-items:center;padding:14px 18px;border-bottom:1px solid #eceef1">
+    <b style="font-size:14px">选择目录</b>
+    <span style="margin-left:auto;cursor:pointer" onclick="hide('dir')">x</span>
+  </div>
+  <div style="padding:14px 18px" id="dirbody"></div>
+  <div style="display:flex;gap:10px;justify-content:flex-end;padding:12px 18px;border-top:1px solid #eceef1">
+    <button class="btn" onclick="dirUp()">上一级</button>
+    <button class="btn" onclick="hide('dir')">取消</button>
+    <button class="btn primary" onclick="dirPick()">选择当前目录</button>
+  </div>
+ </div>
+</div>
+</body></html>

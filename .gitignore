@@ -1,0 +1,55 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# 运行时数据（绝不入库）
+.lnxsync/
+*.log
+.lnxsync-state.json
+.lnxsync-pending.json
+.lnxsync-trash/
+*.lnxpart
+
+# 逆向产物：体积大 / 含厂商二进制，按许可不能分发
+artifacts/
+notes/*.json
+lab/pcap/
+lab/traces/
+lab/docker/
+
+# 大文件与媒体
+lab/oracle/oracle-cut.bin
+deliverables/*.mp4
+*.mp4
+*.pcap
+*.sqlite
+*.jks
+
+# 构建与测试缓存
+.pytest_cache/
+
+.idea/
+.vscode/
+.DS_Store
+
+# 厂商二进制/资源（版权与体积原因不对分发）
+notes/tauri-index.js
+notes/locale-*.json
+notes/errno.json
+notes/vm106/
+
+# 界面已重做，旧的介绍视频与幻灯片暂不入库（等新版出来再放）
+deliverables/*.mp4
+deliverables/*.pptx
+
+# 会话/工具产生的临时附件（截图等，绝不入库）
+.dsh-*
+.dsh-file-attachment/
+
+# 视频策划素材（等新版视频再整理）
+deliverables/video-plan/

@@ -1,0 +1,13 @@
+xsign-key-hex: 41656637326d395331335e704f6d7a33375052683130494e743276307823626e
+xsign-key-ascii: Aef72m9S13^pOmz37PRh10INt2v0x#bn
+
+# 2026-11-30 第十一轮：从 client.exe 里还原出的两个「XOR 混淆常量」
+# 还原方法：客户端 transport/client.rs 的 sign 函数里，逐字节 XOR 下列常量拼出缓冲区；
+#          用 numpy 全量扫 .rdata「30/26 字节窗口 XOR 常量后全可打印」，各命中 1 处。
+k30_hex: 4e447a5a5456786e524b50385a306a58673156414d6f6e614738616b7668
+k30_ascii: NDzZTVxnRKP8Z0jXg1VAMonaG8akvh
+k26_hex: 7a4947746b633364715a6e4a70643239715a584a716132773763
+k26_ascii: zIGtkc3dqZnJpd29qZXJqa2w7c
+# XOR 常量（小端 u64 序列，来自 FUN_140ab0080 / 0x140ab1000）
+xor30: 104214fc205c6d8a 5a9d18da096a0fd2 291cf48bc942a739 463426ed b9 14
+xor26: 48b80ec499a22814 e48a08216575e4f4 203a32e414412626 37 bb
