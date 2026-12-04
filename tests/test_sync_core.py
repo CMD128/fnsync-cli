@@ -121,3 +121,20 @@ def test_should_skip_conflict_copies():
     assert sync_core.should_skip("a（DESKTOP 的冲突副本 2026-01-01）.txt", 10, None) is True
     assert sync_core.should_skip("b (Conflicted Copy 2026).txt", 10, None) is True
     assert sync_core.should_skip("c.txt", 10, None) is False
+
+
+def test_apply_remote_rename_accepts_bytes(tmp_path):
+    """WS 事件里的路径是 bytes，不能让它把 startswith 打崩。"""
+    root = tmp_path / "local"
+    root.mkdir()
+    (root / "a.txt").write_text("x")
+    ok, msg = sync_core.apply_remote_rename(str(root), "/vol1/root",
+                                           b"/vol1/root/a.txt", b"/vol1/root/b.txt")
+    assert ok is True, msg
+    assert (root / "b.txt").exists() and not (root / "a.txt").exists()
+
+
+def test_apply_remote_rename_bytes_outside_root(tmp_path):
+    ok, msg = sync_core.apply_remote_rename(str(tmp_path), "/vol1/root",
+                                           b"/other/a", b"/other/b")
+    assert ok is False and "远程根" in msg
