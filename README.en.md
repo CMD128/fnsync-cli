@@ -40,6 +40,9 @@ checkbox tree, no multi-device discovery.
 ## Install
 
 ```bash
+# no NAS yet? offline self-check first
+pipx run --spec git+https://github.com/CMD128/fnsync-cli fnsync demo
+
 pipx install git+https://github.com/CMD128/fnsync-cli-cli
 cp config.example.json config.json && $EDITOR config.json
 fnsync serve --config config.json      # http://127.0.0.1:8787/
@@ -56,7 +59,8 @@ fails with `494 decrypt_http_header_u8: Decryption failed`. `connid` is auto-gen
 
 ```bash
 pip install -e ".[dev]"
-pytest                 # 48 tests, no network
+pytest                 # 93 tests, no network
+fnsync demo            # offline self-check
 ```
 
 Real-device scripts live in `lab/oracle/` and require your own NAS.

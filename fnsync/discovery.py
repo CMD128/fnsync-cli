@@ -177,7 +177,16 @@ def main(argv=None) -> int:
     ap.add_argument("--service", default=DEFAULT_SERVICE)
     a = ap.parse_args(argv)
     devs = discover(a.timeout, a.service)
-    print(json.dumps({"count": len(devs), "devices": devs}, ensure_ascii=False, indent=2))
+    out = {"count": len(devs), "devices": devs}
+    if not devs:
+        out["hint"] = (
+            "没扫到设备。常见原因："
+            "① 不在同一个二层网段（VPN / 容器 / 跨 VLAN 都会让组播过不来）；"
+            "② NAS 侧 mDNS 没开（fnOS 里叫「设备发现 / 局域网发现」）；"
+            "③ 本机没有组播出口（容器里跑要 --network host）。"
+            "已知地址时可以直接用 --host 跳过发现。"
+        )
+    print(json.dumps(out, ensure_ascii=False, indent=2))
     return 0 if devs else 1
 
 

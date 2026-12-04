@@ -11,7 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.join(HERE, "web")
 STATE = {"cfg": None, "data": None, "ws": None, "last": None, "log": []}
-VERSION = "0.25.1-linux"      # 自研 Linux 客户端版本（设置页展示）
+VERSION = "0.26.0-linux"      # 自研 Linux 客户端版本（设置页展示）
 
 
 def _ensure():

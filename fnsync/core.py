@@ -469,7 +469,7 @@ def load_cfg(a):
 
 def main():
     ap = argparse.ArgumentParser(prog="fnsync")
-    ap.add_argument("cmd", choices=["login", "travel", "get", "serve", "discover", "resolve"])
+    ap.add_argument("cmd", choices=["login", "travel", "get", "serve", "discover", "resolve", "demo"])
     ap.add_argument("arg", nargs="?")
     ap.add_argument("-o", "--out")
     ap.add_argument("--config")
@@ -489,6 +489,9 @@ def main():
     if a.cmd == "discover":                       # 扫描局域网，不需要 host/user
         from . import discovery
         return discovery.main(["--timeout", "3"])
+    if a.cmd == "demo":                           # 完全离线的自检演示
+        from . import demo
+        return demo.main()
     if a.cmd == "resolve":                        # 只解析 FN ID
         from . import fnid as _fnid
         if not a.arg:

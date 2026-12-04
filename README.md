@@ -61,6 +61,11 @@
 需要 Python ≥ 3.10、Linux、以及一台可访问的 fnOS NAS（`5666` 登录端口、`5667` 数据/事件端口可达）。
 
 ```bash
+# 0) 还没有 NAS？先跑离线自检，30 秒看到它在算什么
+pipx run --spec git+https://github.com/CMD128/fnsync-cli fnsync demo
+```
+
+```bash
 # 1) 安装（推荐 pipx，隔离环境 + 命令行入口）
 pipx install git+https://github.com/CMD128/fnsync-cli-cli
 
@@ -141,6 +146,8 @@ tests/                   pytest 套件（不联网）
 
 ## 文档
 
+**不知道从哪读？先看 [docs/README.md](docs/README.md)（按"你想知道什么"排的索引）。**
+
 | 文件 | 内容 |
 |---|---|
 | [docs/96-协议规范.md](docs/96-协议规范.md) | 协议权威版：请求头、动作、状态码、body |
@@ -153,7 +160,8 @@ tests/                   pytest 套件（不联网）
 ## 测试
 
 ```bash
-pytest                       # 48 项，不联网
+pytest                       # 93 项，不联网
+fnsync demo                  # 离线自检（x-sign / 续传 / 过滤 / 冲突 / 2FA / mDNS）
 ```
 
 离线的部分覆盖：续传算法样本、`x-sign` 封装/解封、过滤器矩阵、状态文件与目录记账、进度表、任务与设置、目录浏览器、单实例锁、本地 Web 接口。

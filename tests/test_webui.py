@@ -1,6 +1,7 @@
 """本地 Web 接口冒烟：不连 NAS 的那几条也必须有稳定形状。"""
 from __future__ import annotations
 
+import io
 import json
 import threading
 import urllib.request
@@ -92,3 +93,12 @@ def test_index_has_no_bottom_debug_bar(server):
         html = r.read().decode()
     assert "立即同步</button>" not in html
     assert "调试工具" in html            # 已收进设置页折叠区
+
+
+def test_demo_subcommand(monkeypatch, capsys):
+    """`fnsync demo` 走真正的入口，而不是只有函数能跑。"""
+    from fnsync import core
+    monkeypatch.setattr("sys.argv", ["fnsync", "demo"])
+    assert core.main() == 0
+    out = capsys.readouterr().out
+    assert "x-sign" in out and "mDNS" in out
