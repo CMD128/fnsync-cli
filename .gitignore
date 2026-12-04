@@ -53,3 +53,9 @@ deliverables/*.pptx
 
 # 视频策划素材（等新版视频再整理）
 deliverables/video-plan/
+
+# 视频与发布物料（体积/素材属性，不入库；GUI 截图除外）
+deliverables/牛子同步-*
+deliverables/发布包-*.md
+deliverables/视频说明-*.md
+deliverables/解说文案.md

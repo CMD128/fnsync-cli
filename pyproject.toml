@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fnsync-cli"
-version = "0.25.0"
+version = "0.25.1"
 description = "飞牛同步（fnOS Sync）的非官方 Linux 客户端：自算 x-sign、字节级断点续传、双向同步"
 readme = "README.md"
 requires-python = ">=3.10"

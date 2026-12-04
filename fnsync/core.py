@@ -183,7 +183,7 @@ class Session:
         return self.call("gendiff", "POST", GENDIFF_BODY, path=path, stream=stream)
 
     RESUME_WINDOW = 4096      # 服务端用"已上传前缀的最后 4 KiB 的 md5"做续传校验（实测确认）
-    SETTLE_TRIES = 3          # 断开后轮询 GET /sync/upload 的次数（temp 可能还在落盘）
+    SETTLE_TRIES = 6          # 断开后轮询 GET /sync/upload 的次数（temp 可能还在落盘）
     BACKOFF_BASE = 0.6        # 第 n 轮重试前等 BACKOFF_BASE * 2^(n-1) 秒
     BACKOFF_CAP = 8.0
 
@@ -217,14 +217,19 @@ class Session:
         """
         from .sign import probe_offsets
         off, srv_md5 = 0, ""
+        prev = None
         for i in range(self.SETTLE_TRIES):
             off, srv_md5 = self.resume_info(path)
             if not off:
                 return 0, "", "new"
             if off > len(content):
                 return 0, "", f"stale:temp 比本地长({off}>{len(content)})"
-            if self._tail_md5(content, off) == srv_md5:
+            # 只认「连续两次 offset 相同」的稳定值：断连后服务端还会把缓冲区落盘，
+            # 第一次读到的 offset 可能比真实 temp 小，checksum 也暂时对得上，
+            # 直接续会被服务端判 invalid resume（temp 已经往前走了）。
+            if off == prev and self._tail_md5(content, off) == srv_md5:
                 return off, srv_md5, "resume"
+            prev = off
             if i + 1 < self.SETTLE_TRIES:
                 time.sleep(0.4 * (i + 1))
         hit = next((k for k, ck in probe_offsets(content, off, self.RESUME_WINDOW)

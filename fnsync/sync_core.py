@@ -746,6 +746,12 @@ def apply_remote_rename(local_root, remote_root, src, dst):
     返回 (ok, message)，失败不抛异常（改不动就让后面的全量计划兜底）。
     """
     import os as _os
+    # WS 事件里的路径是 bytes（如 b'/vol1/...'），这里统一成 str，
+    # 否则 startswith 会抛 "startswith first arg must be bytes"。
+    if isinstance(src, (bytes, bytearray)):
+        src = src.decode("utf-8", "replace")
+    if isinstance(dst, (bytes, bytearray)):
+        dst = dst.decode("utf-8", "replace")
     root = remote_root.rstrip("/")
     if not (src.startswith(root + "/") and dst.startswith(root + "/")):
         return False, "路径不在远程根下"

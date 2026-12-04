@@ -1,5 +1,16 @@
 # 变更记录
 
+## 0.25.1
+
+**修复**
+
+- 续传判定加"稳定值"约束：断连后服务端还会把缓冲区落盘，第一次读到的 `x-offset`
+  可能比真实 temp 小、尾巴 md5 又恰好对得上，照着续会被判 `invalid resume`。
+  现在要求**连续两次读到同一个 offset** 才认，轮询次数 3 → 6。
+- `apply_remote_rename` 兼容 bytes：WS 事件里的路径是 `bytes`，
+  原样传进 `startswith(str)` 会抛 `startswith first arg must be bytes`，
+  现在统一先解码成 `str`（NAS 端改名跟随因此不再报错）。
+
 ## 0.25.0
 
 **新增**
